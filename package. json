@@ -1,0 +1,18 @@
+{
+  "name": "shopflow-pos",
+  "version": "1.0.0",
+  "main": "main.js",
+  "author": "ShopFlow",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.shopflow.pos",
+    "productName": "ShopFlow POS"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  }
+}
