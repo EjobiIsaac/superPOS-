@@ -7,6 +7,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: DEBUG List Files
+        run: |
+          dir
+          echo "--- checking subfolder ---"
+          if (Test-Path shopflow-pos-) { dir shopflow-pos- }
       - uses: actions/setup-node@v4
         with:
           node-version: 20
