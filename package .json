@@ -1,0 +1,22 @@
+{
+  "name": "shopflow-pos",
+  "version": "1.0.0",
+  "description": "ShopFlow POS Permanent Save",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "author": "ShopFlow",
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.shopflow.pos",
+    "productName": "ShopFlow POS",
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
