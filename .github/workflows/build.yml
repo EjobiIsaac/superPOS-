@@ -15,14 +15,18 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install deps
-        run: npm install
-
-      - name: Build EXE
-        run: npx electron-builder --win --publish=never
+      - name: Install and Build
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -Filter package.json
+          if (Test-Path "./shopflow-pos-/package.json") { cd ./shopflow-pos- }
+          elseif (Test-Path "./shopflow-pos/package.json") { cd ./shopflow-pos }
+          elseif (Test-Path "./shopflow-pos--main/package.json") { cd ./shopflow-pos--main }
+          npm install
+          npx electron-builder --win --publish=never
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
           name: ShopFlow-POS-EXE
-          path: dist/
+          path: "**/dist/*.exe"
