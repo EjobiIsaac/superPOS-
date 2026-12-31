@@ -1,126 +1,94 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShopFlow POS - Permanent Save</title>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-<style>
-*{box-sizing:border-box;font-family:Inter,Segoe UI,sans-serif}
-body{margin:0;background:#eef2f7;color:#1e293b}
-.top{background:#1848a0;color:white;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.top h1{margin:0;font-size:22px}
-.badge{background:#10b981;color:white;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800}
-.wrap{max-width:1300px;margin:14px auto;padding:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.card{background:white;border-radius:14px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.06);border:1px solid #e2e8f0}
-.tag{display:inline-block;background:#0e7490;color:white;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:12px}
-label{font-size:13px;font-weight:700;margin:10px 0 5px;display:block}
-input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:14px}
-.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:800;cursor:pointer;margin-top:12px;font-size:15px}
-.btn-green{background:#22c55e;color:white}.btn-blue{background:#2563eb;color:white}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
-th{background:#f1f5f9;padding:10px 8px;text-align:left;font-size:12px;color:#475569}
-td{padding:10px 8px;border-bottom:1px solid #f1f5f9}
-.total-box{background:#dbeafe;padding:14px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
-.total-box b{font-size:22px;color:#1e40af}
-.small{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.small button{padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;background:white;font-weight:700;font-size:11px;cursor:pointer}
-.xbtn{background:#fee2e2;color:#dc2626;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-weight:800}
-.balance-box{background:#fefce8;border:1px solid #fde68a;padding:12px;border-radius:10px;margin-top:12px}
-.barcode-area{background:#f8fafc;border:1px dashed #cbd5e1;padding:10px;border-radius:10px;margin-top:10px;text-align:center}
-</style>
-</head>
-<body>
-<div class="top"><h1>📦 ShopFlow POS</h1><div><span id="dateNow"></span> <span class="badge">● AUTO-SAVE ON</span></div></div>
-<div style="max-width:1300px;margin:10px auto;padding:0 12px" class="small">
-<button onclick="exportBackup()">💾 Export Backup</button>
-<button onclick="document.getElementById('imp').click()">📂 Import Backup</button>
-<button onclick="toggleHistory()" id="histBtn">📊 Sales History</button>
-<button style="color:#059669">Today: <span id="todayTotal">0 UGX</span></button>
-<span id="saveInfo" style="font-size:11px;color:#64748b"></span>
-<input type="file" id="imp" hidden accept=".json" onchange="importData(event)">
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Savvy SuperPOS</title><style>
+body{font-family:Arial,sans-serif;margin:0;background:#f1f5f9;color:#0f172a}
+header{background:#0f172a;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+nav{background:#1e293b;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px}
+nav button{padding:9px 13px;border:0;border-radius:8px;cursor:pointer;background:#334155;color:#fff;font-weight:bold}
+nav button.active{background:#16a34a}
+.card{background:#fff;margin:18px auto;padding:20px;border-radius:14px;max-width:960px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+input,select{width:100%;padding:9px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box}
+.btn{background:#16a34a;color:#fff;padding:12px;width:100%;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.btn-blue{background:#0284c7}.hidden{display:none}.err{color:#dc2626;font-weight:bold}.ok{color:#16a34a;font-weight:bold}
+.lic-panel{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:16px}
+</style></head><body>
+
+<div id="login" class="card" style="max-width:380px;margin:60px auto;text-align:center">
+  <h1>🛒 Savvy SuperPOS</h1><p>Zero-Data-Loss Supermarket System</p>
+  <p id="lic_badge" style="font-size:13px;color:#475569"></p>
+  <input id="pin" type="password" placeholder="🔐 Enter PIN (Boss: 1234)" onkeydown="if(event.key==='Enter')login()">
+  <button class="btn" onclick="login()">🔓 Login</button><p id="err" class="err"></p>
+  <div id="act_box" class="hidden" style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:12px">
+    <p id="mid_txt" style="font-size:12px;font-weight:bold"></p>
+    <input id="lic_key" placeholder="SAVVY-SUPERPOS-XXXX-9999-XXXX">
+    <button class="btn btn-blue" onclick="activateLic('lic_key','err')">🔑 Activate License</button>
+  </div>
 </div>
-<div class="wrap">
-<div>
-<div class="card">
-<span class="tag">📦 Stock Management</span>
-<h2>Stock Management</h2>
-<label>Item Name</label><input id="itemName" placeholder="e.g. Coffee Beans">
-<label>Price (UGX)</label><input id="itemPrice" type="number" placeholder="e.g. 12500">
-<label>Quantity</label><input id="itemQty" type="number" placeholder="e.g. 50">
-<button class="btn btn-green" onclick="addStock()">+ Add to Stock</button>
+
+<div id="app" class="hidden">
+  <header><span>🛒 Savvy SuperPOS</span><span id="who"></span></header>
+  <nav id="tabs">
+    <button onclick="openTab('shifts',this)">1️⃣ Shifts</button><button onclick="openTab('pos',this)">2️⃣ POS Till</button>
+    <button onclick="openTab('products',this)">3️⃣ Stock & Expiry</button><button onclick="openTab('purchases',this)">4️⃣ Purchases</button>
+    <button onclick="openTab('customers',this)">5️⃣ Credit</button><button onclick="openTab('money',this)">6️⃣ Money</button>
+    <button onclick="openTab('reports',this)">7️⃣ Reports</button><button onclick="openTab('settings',this);loadSettings()">8️⃣ System/EFRIS</button>
+  </nav>
+  <div id="shifts" class="card mod"><h2>1️⃣ Login & Shifts</h2><p>Shift open/close & Z-report cash reconciliation.</p></div>
+  <div id="pos" class="card mod hidden"><h2>2️⃣ POS Selling Till</h2><p>Barcode scan, multi-unit cart & thermal receipt.</p></div>
+  <div id="products" class="card mod hidden"><h2>3️⃣ Products, Stock, Units & Expiry</h2><p>Catalog, cartons/pieces & expiry batches.</p></div>
+  <div id="purchases" class="card mod hidden"><h2>4️⃣ Purchases & Suppliers</h2><p>Goods received notes & batch intake.</p></div>
+  <div id="customers" class="card mod hidden"><h2>5️⃣ Customers & Credit</h2><p>Customer balances, limits & debt payments.</p></div>
+  <div id="money" class="card mod hidden"><h2>6️⃣ Money & Accounting</h2><p>Daily cashbook, expenses & safe drops.</p></div>
+  <div id="reports" class="card mod hidden"><h2>7️⃣ Reports & Audit</h2><p>Sales summary, expiry alerts & audit log.</p></div>
+  <div id="settings" class="card mod hidden">
+    <h2>8️⃣ System, License & EFRIS Settings</h2>
+    <div class="lic-panel">
+      <b>🔑 Software License & Day-1 Activation</b>
+      <p id="set_lic_info" style="margin:6px 0;font-size:13px"></p>
+      <div id="set_act_row" class="grid">
+        <input id="set_lic_key" placeholder="Paste SAVVY-SUPERPOS-... key here">
+        <button class="btn btn-blue" onclick="activateLic('set_lic_key','msg')">✅ Activate Now</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div><label>🏪 Business Name</label><input id="business_name"></div><div><label>📞 Phone</label><input id="phone"></div>
+      <div><label>📍 Location</label><input id="location"></div><div><label>🧾 URA TIN</label><input id="tin"></div>
+      <div><label>💵 Currency</label><select id="currency"><option>UGX</option><option>KES</option><option>USD</option></select></div>
+      <div><label>🧾 VAT Enabled</label><select id="vat_enabled"><option value="1">✅ On</option><option value="0">❌ Off</option></select></div>
+      <div><label>🧾 VAT %</label><input id="vat_rate" type="number"></div>
+      <div><label>🧾 VAT Type</label><select id="vat_inclusive"><option value="1">Inclusive (in price)</option><option value="0">Exclusive (add on top)</option></select></div>
+      <div><label>🖨️ Receipt Size</label><select id="receipt_size"><option>80</option><option>58</option></select></div>
+      <div><label>⚠️ Low Stock Alert</label><input id="low_stock_level" type="number"></div>
+      <div><label>📅 Expiry Alert Days</label><input id="expiry_alert_days" type="number"></div>
+      <div><label>🧾 Receipt Footer</label><input id="receipt_footer"></div>
+    </div>
+    <button class="btn" onclick="saveSettings()">💾 Save Settings</button>
+    <button class="btn btn-blue" style="margin-top:8px" onclick="runBackup()">🛡️ Backup Database Now</button>
+    <p id="msg" class="ok"></p>
+  </div>
 </div>
-<div class="card" style="margin-top:16px">
-<h2>Current Stock</h2>
-<table><thead><tr><th>Item Name</th><th>Price</th><th>Qty</th><th>Status</th></tr></thead><tbody id="stockBody"></tbody></table>
-</div>
-</div>
-<div>
-<div class="card">
-<span class="tag">💰 Checkout Register</span>
-<h2>Checkout Register</h2>
-<label>Select Item</label><select id="prodSelect"><option value="">Select item...</option></select>
-<label>Quantity</label><input id="sellQty" type="number" value="1" min="1">
-<button class="btn btn-green" style="background:#10b981" onclick="addToBill()">+ Add Item to Bill</button>
-<div class="barcode-area">
-<label style="margin:0 0 5px">Scan Barcode or Auto-Generate:</label>
-<input id="barcodeInput" placeholder="Scan barcode here or type item code" onkeypress="if(event.key==='Enter') handleBarcode()">
-<svg id="barcodePreview" style="margin-top:8px"></svg>
-<div style="font-size:10px;color:#94a3b8">Barcode auto-generated for each stock item</div>
-</div>
-</div>
-<div class="card" style="margin-top:16px">
-<h2>Current Bill</h2>
-<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th><th></th></tr></thead><tbody id="billBody"></tbody></table>
-<div class="total-box"><span>Total:</span><b id="totalBig">0 UGX</b></div>
-<div class="balance-box">
-<label>Amount Paid by Customer (UGX)</label>
-<input id="amountPaid" type="number" placeholder="e.g. 50000" oninput="calcBalance()">
-<div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Balance / Change:</span><b id="balanceDisplay" style="color:#16a34a;font-size:18px">0 UGX</b></div>
-</div>
-<button class="btn btn-blue" onclick="completeSale()">✔ Complete Sale + Print Receipt</button>
-</div>
-</div>
-</div>
-<div id="histCard" class="card" style="max-width:1300px;margin:16px auto;display:none"><h2>Sales History - Fixed!</h2><div id="histList"></div><button class="small" onclick="toggleHistory()" style="margin-top:10px">Close History</button></div>
+
 <script>
-let stock=[];let sales=[];let bill=[];let db;
-try{stock=JSON.parse(localStorage.getItem('shopflow_stock_v3')||'[]');sales=JSON.parse(localStorage.getItem('shopflow_sales_v3')||'[]');}catch(e){}
-const openReq=indexedDB.open('SHOPFLOW_PERMANENT_DB',2);
-openReq.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('data'))d.createObjectStore('data',{keyPath:'id'});};
-openReq.onsuccess=e=>{db=e.target.result;const tx=db.transaction('data','readonly');const getReq=tx.objectStore('data').get('main');getReq.onsuccess=()=>{if(getReq.result&&stock.length===0&&getReq.result.stock.length>0){stock=getReq.result.stock;sales=getReq.result.sales||[];saveAll();renderAll();}};};
-function saveAll(){localStorage.setItem('shopflow_stock_v3',JSON.stringify(stock));localStorage.setItem('shopflow_sales_v3',JSON.stringify(sales));if(db){const tx=db.transaction('data','readwrite');tx.objectStore('data').put({id:'main',stock,sales,time:Date.now()});}document.getElementById('saveInfo').textContent='Saved '+new Date().toLocaleTimeString()+' - Permanent';document.getElementById('todayTotal').textContent=getTodayTotal()+' UGX';}
-function getTodayTotal(){const today=new Date().toDateString();return sales.filter(s=>new Date(s.ts).toDateString()===today).reduce((a,b)=>a+b.total,0).toLocaleString();}
-function addStock(){const name=document.getElementById('itemName').value.trim();const price=parseInt(document.getElementById('itemPrice').value);const qty=parseInt(document.getElementById('itemQty').value);if(!name||isNaN(price)||isNaN(qty)){alert('Fill all');return;}const code='SHOP'+Date.now().toString().slice(-6);const idx=stock.findIndex(s=>s.name.toLowerCase()===name.toLowerCase());if(idx>-1){stock[idx].price=price;stock[idx].qty+=qty;}else stock.push({id:Date.now(),name,price,qty,barcode:code});document.getElementById('itemName').value='';document.getElementById('itemPrice').value='';document.getElementById('itemQty').value='';saveAll();renderAll();generateBarcodePreview(code);}
-function renderStock(){const body=document.getElementById('stockBody');body.innerHTML='';if(stock.length===0){body.innerHTML='<tr><td colspan=4 style="text-align:center;color:#94a3b8">No stock</td></tr>';return;}stock.forEach((it,i)=>{let status=it.qty===0?'<span style="background:#fee2e2;color:#dc2626;padding:3px 8px;border-radius:12px;font-size:11px">Out</span>':it.qty<5?'<span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:12px;font-size:11px">Low</span>':'<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:12px;font-size:11px">In Stock</span>';body.innerHTML+=`<tr><td>${it.name}<br><small style="color:#94a3b8">${it.barcode||''}</small></td><td>${it.price.toLocaleString()}</td><td>${it.qty}</td><td>${status} <button class="xbtn" onclick="delStock(${i})">X</button></td></tr>`;});}
-function renderSelect(){const sel=document.getElementById('prodSelect');sel.innerHTML='<option value="">Select item...</option>';stock.forEach((it,i)=>{if(it.qty>0)sel.innerHTML+=`<option value="${i}">${it.name} - ${it.qty} left [${it.barcode||''}]</option>`;});}
-function delStock(i){if(confirm('Delete '+stock[i].name+'?')){stock.splice(i,1);saveAll();renderAll();}}
-function addToBill(){const idx=document.getElementById('prodSelect').value;const q=parseInt(document.getElementById('sellQty').value);if(idx===''||isNaN(q)||q<=0){alert('Select item');return;}const prod=stock[parseInt(idx)];if(q>prod.qty){alert('Only '+prod.qty+' in stock!');return;}const exist=bill.findIndex(b=>b.stockIdx==idx);if(exist>-1)bill[exist].qty+=q;else bill.push({stockIdx:parseInt(idx),name:prod.name,price:prod.price,qty:q,barcode:prod.barcode});renderBill();generateBarcodePreview(prod.barcode);calcBalance();}
-function renderBill(){const body=document.getElementById('billBody');if(bill.length===0){body.innerHTML='<tr><td colspan=5 style="text-align:center;color:#94a3b8;padding:20px">No items</td></tr>';document.getElementById('totalBig').textContent='0 UGX';calcBalance();return;}body.innerHTML='';let total=0;bill.forEach((it,i)=>{const sub=it.price*it.qty;total+=sub;body.innerHTML+=`<tr><td>${it.name}<br><small>${it.barcode||''}</small></td><td>${it.qty}</td><td>${it.price.toLocaleString()}</td><td>${sub.toLocaleString()}</td><td><button class="xbtn" onclick="bill.splice(${i},1);renderBill()">X</button></td></tr>`;});document.getElementById('totalBig').textContent=total.toLocaleString()+' UGX';calcBalance();}
-function calcBalance(){const totalText=document.getElementById('totalBig').textContent.replace(/,/g,'').replace(' UGX','');const total=parseInt(totalText)||0;const paid=parseInt(document.getElementById('amountPaid').value)||0;const bal=paid-total;document.getElementById('balanceDisplay').textContent=(bal>=0?bal.toLocaleString()+' UGX (Change)':Math.abs(bal).toLocaleString()+' UGX (Due)');document.getElementById('balanceDisplay').style.color=bal>=0?'#16a34a':'#dc2626';return bal;}
-function completeSale(){if(bill.length===0){alert('Bill empty');return;}let total= bill.reduce((a,b)=>a+b.price*b.qty,0);let paid=parseInt(document.getElementById('amountPaid').value)||0;if(paid<total){if(!confirm('Paid less than total! Still complete? Due: '+(total-paid)+' UGX'))return;}let balance=paid-total;bill.forEach(b=>{stock[b.stockIdx].qty-=b.qty;});const sale={id:Date.now(),ts:Date.now(),date:new Date().toLocaleString(),items:[...bill],total,paid,balance,barcode:'SALE'+Date.now()};sales.unshift(sale);bill=[];document.getElementById('amountPaid').value='';saveAll();renderAll();renderBill();printReceipt(sale);alert('Sale '+total.toLocaleString()+' UGX SAVED! Balance: '+balance.toLocaleString());}
-function renderAll(){renderStock();renderSelect();document.getElementById('dateNow').textContent=new Date().toLocaleDateString();document.getElementById('todayTotal').textContent=getTodayTotal()+' UGX';}
-function exportBackup(){const data={stock,sales,exported:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='SHOPFLOW_BACKUP_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}
-function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{try{const j=JSON.parse(ev.target.result);if(j.stock){if(confirm('Restore backup from '+j.exported+'?')){stock=j.stock;sales=j.sales||[];saveAll();renderAll();}}}catch(err){alert('Invalid');}};r.readAsText(file);}
-function toggleHistory(){const c=document.getElementById('histCard');if(c.style.display==='none'||c.style.display===''){c.style.display='block';const list=document.getElementById('histList');list.innerHTML=sales.length===0?'<p>No sales yet</p>':sales.slice(0,100).map(s=>`<div style="display:flex;justify-content:space-between;background:#f8fafc;padding:10px;border-radius:8px;margin-bottom:8px;font-size:12px;border:1px solid #e2e8f0"><div><b>${s.date}</b><br>${s.items.map(i=>i.name+' x'+i.qty).join(', ')}<br><small>Paid: ${(s.paid||s.total).toLocaleString()} | Balance: ${(s.balance||0).toLocaleString()} | ${s.barcode||''}</small></div><div><b>${s.total.toLocaleString()} UGX</b><br><button class="xbtn" onclick="printReceiptById(${s.id})">Receipt</button></div></div>`).join('');c.scrollIntoView({behavior:'smooth'});}else{c.style.display='none';}}
-function printReceiptById(id){const s=sales.find(x=>x.id===id);if(s)printReceipt(s);}
-function printReceipt(s){
-  const win=window.open('','_blank','width=350,height=600');
-  if(!win){alert('Allow popups for receipt');return;}
-  const itemsHtml=s.items.map(i=>`${i.name} x${i.qty} @${i.price.toLocaleString()} = ${(i.price*i.qty).toLocaleString()}`).join('\n');
-  win.document.write(`<html><head><title>Receipt</title><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script></head><body style="font-family:monospace;padding:10px;font-size:12px">
-<pre style="text-align:center;font-weight:800">SHOPFLOW POS\nMain Branch\n${s.date}\n-----------------------------</pre>
-<pre>${itemsHtml}\n-----------------------------\nTOTAL: ${s.total.toLocaleString()} UGX\nPAID: ${(s.paid||s.total).toLocaleString()} UGX\nBALANCE: ${(s.balance||0).toLocaleString()} UGX\n</pre>
-<div style="text-align:center"><svg id="bc"></svg><br><small>${s.barcode||'SALE'+s.id}</small></div>
-<pre style="text-align:center">\nThank you! Data permanently saved.\n</pre>
-<script>JsBarcode("#bc","${s.barcode||'SALE'+s.id}",{format:"CODE128",width:1.5,height:50});window.print();<\/script>
-</body></html>`);
-  win.document.close();
+const F=["business_name","phone","location","tin","currency","vat_enabled","vat_rate","vat_inclusive","receipt_size","receipt_footer","low_stock_level","expiry_alert_days"];
+async function refreshLic(){
+  try{
+    let l=await pywebview.api.license_status(), txt=`Status: ${l.status.toUpperCase()} (${l.days_left} days left) | Machine ID: ${l.machine_id}`;
+    document.getElementById("lic_badge").innerText=txt; document.getElementById("set_lic_info").innerText=txt;
+    if(l.status!=="licensed"){document.getElementById("act_box").classList.remove("hidden");document.getElementById("mid_txt").innerText="Machine ID: "+l.machine_id;}
+    else{document.getElementById("act_box").classList.add("hidden");document.getElementById("set_act_row").classList.add("hidden");}
+  }catch(e){}
 }
-function generateBarcodePreview(code){try{JsBarcode("#barcodePreview",code||'SHOP123',{format:"CODE128",width:1.2,height:40,fontSize:12});}catch(e){}}
-function handleBarcode(){const val=document.getElementById('barcodeInput').value.trim();if(!val)return;const found=stock.findIndex(s=>s.barcode===val||s.name.toLowerCase()===val.toLowerCase());if(found>-1){document.getElementById('prodSelect').value=found;addToBill();document.getElementById('barcodeInput').value='';}else alert('Barcode not found: '+val);}
-renderAll();renderBill();setInterval(saveAll,3000);
-</script>
-</body>
-</html>
+window.addEventListener("pywebviewready", refreshLic);
+async function activateLic(inId,msgId){
+  try{let r=await pywebview.api.activate(document.getElementById(inId).value);document.getElementById(msgId).innerText=r.message;if(r.ok)refreshLic();}
+  catch(e){document.getElementById(msgId).innerText="Error: "+e;}
+}
+async function login(){
+  try{let u=await pywebview.api.login(document.getElementById("pin").value);if(u.error){document.getElementById("err").innerText=u.error;return;}
+  document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");
+  document.getElementById("who").innerText="👤 "+u.name+" ("+u.role.toUpperCase()+")";openTab("shifts",document.querySelector("#tabs button"));}catch(e){document.getElementById("err").innerText="Error: "+e;}
+}
+function openTab(id,btn){document.querySelectorAll(".mod").forEach(el=>el.classList.add("hidden"));document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("active"));document.getElementById(id).classList.remove("hidden");if(btn)btn.classList.add("active");}
+async function loadSettings(){try{refreshLic();let s=await pywebview.api.get_settings();F.forEach(id=>document.getElementById(id).value=s[id]??"");}catch(e){}}
+async function saveSettings(){try{let d={};F.forEach(id=>d[id]=document.getElementById(id).value);let r=await pywebview.api.save_settings(d);document.getElementById("msg").innerText=r.message;}catch(e){}}
+async function runBackup(){try{let r=await pywebview.api.backup_now();document.getElementById("msg").innerText="✅ Backup saved: "+r.path;}catch(e){}}
+</script></body></html>
