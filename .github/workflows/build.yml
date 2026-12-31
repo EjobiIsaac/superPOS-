@@ -32,8 +32,7 @@ jobs:
           pyinstaller --noconfirm --windowed --onedir --icon=icon.ico --name "SavvySuperPOS" --add-data "ui;ui" --hidden-import=schema main.py
       - name: Build Windows Installer
         run: |
-          choco install innosetup -y
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
       - name: Publish Rolling Latest Release
         uses: softprops/action-gh-release@v2
         with:
