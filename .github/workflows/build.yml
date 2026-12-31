@@ -1,23 +1,48 @@
-name: Build ShopFlow EXE
+name: Build Savvy SuperPOS Installer
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
-  build:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: DEBUG List Files
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
         run: |
-          dir
-          echo "--- checking subfolder ---"
-          if (Test-Path shopflow-pos-) { dir shopflow-pos- }
-      - uses: actions/setup-node@v4
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Generate Icon & Inject Secret
+        shell: python
+        env:
+          MASTER_SECRET: ${{ secrets.MASTER_SECRET }}
+        run: |
+          import os, make_icon
+          make_icon.create_icon("icon.ico")
+          secret = os.environ.get("MASTER_SECRET")
+          if not secret:
+              raise SystemExit("ERROR: MASTER_SECRET is missing in GitHub Secrets!")
+          with open("_secret.py", "w", encoding="utf-8") as f:
+              f.write(f'SECRET = {secret!r}\n')
+      - name: Build EXE with PyInstaller
+        run: |
+          pyinstaller --noconfirm --windowed --onedir --icon=icon.ico --name "SavvySuperPOS" --add-data "ui;ui" main.py
+      - name: Build Windows Installer
+        run: |
+          choco install innosetup -y
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+      - name: Publish Rolling Latest Release
+        uses: softprops/action-gh-release@v2
         with:
-          node-version: 20
-      - run: npm install
-      - run: npx electron-builder --win --publish=never
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ShopFlow-POS-EXE
-          path: dist/
+          tag_name: latest
+          name: Savvy SuperPOS (Latest Build)
+          files: release/SavvySuperPOS_Setup.exe
