@@ -22,20 +22,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Generate Icon & Inject Secret
-        shell: python
         env:
           MASTER_SECRET: ${{ secrets.MASTER_SECRET }}
         run: |
-          import os, make_icon
-          make_icon.create_icon("icon.ico")
-          secret = os.environ.get("MASTER_SECRET")
-          if not secret:
-              raise SystemExit("ERROR: MASTER_SECRET is missing in GitHub Secrets!")
-          with open("_secret.py", "w", encoding="utf-8") as f:
-              f.write(f'SECRET = {secret!r}\n')
+          python make_icon.py
+          python -c "import os; s=os.environ.get('MASTER_SECRET'); assert s, 'MASTER_SECRET missing!'; open('_secret.py','w').write(f'SECRET = {s!r}\n')"
       - name: Build EXE with PyInstaller
         run: |
-          pyinstaller --noconfirm --windowed --onedir --icon=icon.ico --name "SavvySuperPOS" --add-data "ui;ui" main.py
+          pyinstaller --noconfirm --windowed --onedir --icon=icon.ico --name "SavvySuperPOS" --add-data "ui;ui" --hidden-import=schema main.py
       - name: Build Windows Installer
         run: |
           choco install innosetup -y
