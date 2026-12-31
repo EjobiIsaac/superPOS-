@@ -25,7 +25,7 @@ jobs:
         env:
           MASTER_SECRET: ${{ secrets.MASTER_SECRET }}
         run: |
-          python make_icon.py
+          python -c "import os, make_icon; make_icon.create_icon('icon.ico'); assert os.path.exists('icon.ico'), 'icon.ico missing!'"
           python -c "import os; s=os.environ.get('MASTER_SECRET'); assert s, 'MASTER_SECRET missing!'; open('_secret.py','w').write(f'SECRET = {s!r}\n')"
       - name: Build EXE with PyInstaller
         run: |
